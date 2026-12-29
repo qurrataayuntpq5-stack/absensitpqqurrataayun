@@ -153,6 +153,7 @@
       <div class="action-toolbar">
         <button type="button" class="btn-ui c-blue" onclick="muatAbsensi()">↻ Muat Ulang</button>
         <button type="button" class="btn-ui c-green" onclick="simpanAbsensi()">💾 Simpan Absensi</button>
+        <button type="button" class="btn-ui c-slate" onclick="simpanFileAbsensi()">📥 Simpan File Absensi (.csv)</button>
       </div>
       <table>
         <thead>
@@ -210,6 +211,7 @@
       <div class="action-toolbar">
         <button type="button" class="btn-ui c-green" onclick="simpanHafalan()">💾 Simpan Setoran</button>
         <button type="button" class="btn-ui c-blue" onclick="muatHafalan()">↻ Muat Riwayat</button>
+        <button type="button" class="btn-ui c-slate" onclick="simpanFileHafalan()">📥 Simpan File Hafalan (.csv)</button>
       </div>
       <table>
         <thead>
@@ -262,6 +264,7 @@
         <button type="button" class="btn-ui c-blue" onclick="muatRekap()">↻ Perbarui Rekap</button>
         <button type="button" class="btn-ui c-wa" onclick="kirimRekapGrupWA()">💬 Kirim Rekap ke Grup WhatsApp</button>
         <button type="button" class="btn-ui c-slate" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
+        <button type="button" class="btn-ui c-green" onclick="simpanFileRekap()">📥 Simpan File Rekap (.csv)</button>
       </div>
       <table>
         <thead>
@@ -285,6 +288,7 @@
       <div class="action-toolbar no-print">
         <button type="button" class="btn-ui c-blue" onclick="muatKartu()">↻ Muat Kartu Santri</button>
         <button type="button" class="btn-ui c-green" onclick="window.print()">🖨️ Cetak Kartu (Print / PDF)</button>
+        <button type="button" class="btn-ui c-slate" onclick="simpanFileKartu()">📥 Simpan File Kartu (.html)</button>
       </div>
       <div id="gridKartu" class="cards-grid"></div>
     </div>
@@ -301,6 +305,88 @@
       if (guru === 'ABSENSI KHAERUNNISA') return "QIRO'AH";
       if (guru === 'ABSENSI ALI') return 'ALQURAN';
       return guru || '';
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val === undefined || val === null ? '' : val);
+      const safe = s.replace(/"/g, '""');
+      return `"${safe}"`;
+    }
+
+    function picuUnduhanFile(namaFile, konten, mimeType) {
+      const blob = new Blob([konten], { type: mimeType || 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = namaFile;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function simpanFileAbsensi() {
+      if (!dataAbsen || !dataAbsen.length) {
+        tampilPesan('Belum ada data absensi untuk disimpan ke file.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru).replace(/[^A-Za-z0-9_-]/g, '_');
+      const periode = getLabelPeriode().replace(/[^A-Za-z0-9_-]/g, '_');
+      const header = ['No', 'Nama Santri', 'NIS', 'Status', 'Kelompok', 'Periode'].map(escapeCsvCell).join(',');
+      const lines = dataAbsen.map(s =>
+        [s.no, s.nama, s.nis, s.status || '-', getLabelKelompok(guru), getLabelPeriode()].map(escapeCsvCell).join(',')
+      );
+      picuUnduhanFile(`Absensi_${label}_${periode}.csv`, '\uFEFF' + [header, ...lines].join('\r\n'), 'text/csv;charset=utf-8;');
+      tampilPesan(`File absensi ${label} berhasil disimpan.`, false);
+    }
+
+    function simpanFileHafalan() {
+      if (!dataHafalan || !dataHafalan.length) {
+        tampilPesan('Belum ada data hafalan untuk disimpan ke file.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru).replace(/[^A-Za-z0-9_-]/g, '_');
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const header = ['No', 'Nama Santri', 'NIS', 'Tanggal', 'Surah Pilihan', 'Status', 'Catatan'].map(escapeCsvCell).join(',');
+      const lines = dataHafalan.map((r, idx) =>
+        [idx + 1, r.nama, r.nis, r.tanggal, r.surah, r.status, r.catatan].map(escapeCsvCell).join(',')
+      );
+      picuUnduhanFile(`Hafalan_${label}_${NAMA_BULAN[bln]}_${thn}.csv`, '\uFEFF' + [header, ...lines].join('\r\n'), 'text/csv;charset=utf-8;');
+      tampilPesan(`File hafalan ${label} berhasil disimpan.`, false);
+    }
+
+    function simpanFileRekap() {
+      if (!dataRekap || !dataRekap.length) {
+        tampilPesan('Belum ada data rekap untuk disimpan ke file.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru).replace(/[^A-Za-z0-9_-]/g, '_');
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const header = ['No', 'Nama Santri', 'H', 'S', 'I', 'A', '% Hadir'].map(escapeCsvCell).join(',');
+      const lines = dataRekap.map(r =>
+        [r.no, r.nama, r.h, r.s, r.i, r.a, r.persen].map(escapeCsvCell).join(',')
+      );
+      picuUnduhanFile(`Rekap_${label}_${NAMA_BULAN[bln]}_${thn}.csv`, '\uFEFF' + [header, ...lines].join('\r\n'), 'text/csv;charset=utf-8;');
+      tampilPesan(`File rekap ${label} berhasil disimpan.`, false);
+    }
+
+    function simpanFileKartu() {
+      const grid = document.getElementById('gridKartu');
+      if (!grid || !grid.innerHTML.trim() || grid.innerHTML.indexOf('kartu-pair') === -1) {
+        tampilPesan('Muat kartu santri terlebih dahulu sebelum menyimpan file kartu.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru).replace(/[^A-Za-z0-9_-]/g, '_');
+      const styleTag = document.querySelector('style') ? document.querySelector('style').outerHTML : '';
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Kartu Santri ${label}</title>${styleTag}</head><body><div class="cards-grid">${grid.innerHTML}</div></body></html>`;
+      picuUnduhanFile(`Kartu_Santri_${label}.html`, htmlDoc, 'text/html;charset=utf-8;');
+      tampilPesan(`File kartu ${label} (.html) berhasil disimpan.`, false);
     }
 
     function susunKontenCetakKelas(guru, rows) {
