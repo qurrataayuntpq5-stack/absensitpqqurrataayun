@@ -85,10 +85,10 @@
       <div class="sub">Kelola absensi harian, setoran hafalan surah pilihan, rekap &amp; grup WhatsApp, scan kartu, serta cetak kartu santri</div>
 
       <div class="controls">
-        <label>Guru / Tab:
+        <label>Kelompok / Tab:
           <select id="guru" onchange="refreshSemua()">
-            <option value="ABSENSI KHAERUNNISA">ABSENSI KHAERUNNISA (26 Santri)</option>
-            <option value="ABSENSI ALI">ABSENSI ALI (14 Santri)</option>
+            <option value="ABSENSI KHAERUNNISA">QIRO'AH (26 Santri)</option>
+            <option value="ABSENSI ALI">ALQURAN (14 Santri)</option>
           </select>
         </label>
         <label>Bulan:
@@ -158,7 +158,7 @@
     </div>
 
     <div id="panel-hafalan" class="panel no-print">
-      <p class="sub">Catat setoran hafalan surah pilihan per santri berdasarkan <b>Guru / Tab</b> dan periode aktif.</p>
+      <p class="sub">Catat setoran hafalan surah pilihan per santri berdasarkan <b>Kelompok / Tab</b> dan periode aktif.</p>
       <div class="controls">
         <label>Santri:
           <select id="hafalanSantri" onchange="isiNisOtomatisHafalan()">
@@ -282,6 +282,12 @@
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwtL2LTYhBsAz6RX-N4XrY53znNVvwdpvdREnbPN9xBkvfzUWhfbB9t-97JEVbi33sZ7w/exec';
+
+    function getLabelKelompok(guru) {
+      if (guru === 'ABSENSI KHAERUNNISA') return "QIRO'AH";
+      if (guru === 'ABSENSI ALI') return 'ALQURAN';
+      return guru || '';
+    }
 
     function panggilServer(action, params) {
       const p = params || {};
@@ -722,7 +728,8 @@
     }
 
     function susunTeksRekap(sumber, guru, bln, thn) {
-      let teks = `*REKAP ABSENSI TPQ QURRATA A'YUN*\nKelas: *${guru}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
+      const labelKelompok = getLabelKelompok(guru);
+      let teks = `*REKAP ABSENSI TPQ QURRATA A'YUN*\nKelompok: *${labelKelompok}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
       sumber.forEach((r, idx) => {
         const no = r.no || (idx + 1);
         teks += `${no}. ${r.nama} — H:${r.h} S:${r.s} I:${r.i} A:${r.a} (${r.persen})\n`;
@@ -734,7 +741,8 @@
     }
 
     function susunTeksHafalan(rows, guru, bln, thn) {
-      let teks = `*REKAP HAFALAN SURAH TPQ QURRATA A'YUN*\nKelas: *${guru}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
+      const labelKelompok = getLabelKelompok(guru);
+      let teks = `*REKAP HAFALAN SURAH TPQ QURRATA A'YUN*\nKelompok: *${labelKelompok}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
       rows.forEach((r, idx) => {
         const cat = r.catatan ? ` (${r.catatan})` : '';
         teks += `${idx + 1}. ${r.nama} — ${r.surah} [${r.status}]${cat}\n`;
@@ -813,6 +821,7 @@
 
     function muatKartu() {
       const guru = document.getElementById('guru').value;
+      const labelKelompok = getLabelKelompok(guru);
       const tgl = document.getElementById('tanggal').value;
       const grid = document.getElementById('gridKartu');
       grid.innerHTML = 'Memuat kartu...';
@@ -831,7 +840,7 @@
               <div class="kartu-pair">
                 <div class="kartu kartu-depan">
                   <h4>TPQ QURRATA A'YUN</h4>
-                  <div class="kelas">${guru}</div>
+                  <div class="kelas">${labelKelompok}</div>
                   <div class="nama">${item.nama}</div>
                   <div class="nis">NIS: ${item.nis}</div>
                   <img class="qr" src="${qrUrl}" alt="QR ${item.nis}">
@@ -844,7 +853,7 @@
                   <div class="belakang-body">
                     <p><b>Nama:</b> ${item.nama}</p>
                     <p><b>NIS:</b> ${item.nis}</p>
-                    <p><b>Kelompok:</b> ${guru}</p>
+                    <p><b>Kelompok:</b> ${labelKelompok}</p>
                     <p>Digunakan untuk absensi harian &amp; pendataan hafalan santri.</p>
                   </div>
                   <div class="belakang-footer">
