@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi &amp; Hafalan TPQ Qurrata A'yun</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 14px; background: #f4f6f8; color: #222; }
+    .container { max-width: 980px; margin: auto; background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 4px 0; color: #1b5e20; }
+    .sub { color: #555; font-size: 13px; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+    .tab-btn { padding: 8px 12px; border: 1px solid #ccc; background: #f9f9f9; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .tab-btn.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    select, input[type="number"], input[type="text"] { padding: 7px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+
+    .action-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .btn-ui {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border: none; border-radius: 6px; cursor: pointer; font-weight: bold;
+      font-size: 13px; color: #fff; text-decoration: none;
+    }
+    .btn-ui:disabled { opacity: 0.45; cursor: not-allowed; background: #90a4ae !important; }
+    .c-blue { background: #1565c0; }
+    .c-slate { background: #37474f; }
+    .c-red { background: #c62828; }
+    .c-teal { background: #00695c; }
+    .c-purple { background: #6a1b9a; }
+    .c-orange { background: #ef6c00; }
+    .c-green { background: #2e7d32; }
+    .c-wa { background: #128c7e; }
+
+    .scan-box-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; }
+    .scan-title { font-weight: bold; font-size: 14px; color: #111; }
+    .chk-beruntun { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #1565c0; font-weight: bold; cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 7px; }
+    th { background: #e8f5e9; text-align: left; }
+    .center { text-align: center; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 6px; display: none; font-size: 13px; }
+    .msg.ok { background: #e8f5e9; color: #1b5e20; display: block; }
+    .msg.err { background: #ffebee; color: #b71c1c; display: block; }
+    #reader { max-width: 380px; margin: 10px auto; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kartu { width: 100%; min-height: 165px; box-sizing: border-box; border: 2px solid #1b5e20; border-radius: 8px; padding: 12px; background: #fff; text-align: center; page-break-inside: avoid; break-inside: avoid; }
+    .kartu h4 { margin: 0 0 2px 0; color: #1b5e20; font-size: 13px; }
+    .kartu .kelas { font-size: 11px; color: #555; margin-bottom: 4px; }
+    .kartu .nama { font-weight: bold; font-size: 13px; color: #111; }
+    .kartu .nis { font-size: 11px; color: #444; margin: 2px 0 8px 0; }
+    .kartu img.qr { width: 96px; height: 96px; display: block; margin: 4px auto 0 auto; }
+
+    @media print {
+      @page { margin: 8mm; }
+      .no-print { display: none !important; }
+      body { background: #fff; margin: 0; }
+      .container { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+      .cards-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 0; }
+      .kartu { width: 85.6mm; height: 54mm; min-height: 54mm; padding: 3mm; border-radius: 3mm; }
+      .kartu h4 { font-size: 9.5pt; }
+      .kartu .kelas, .kartu .nis { font-size: 7.5pt; margin: 0.5mm 0; }
+      .kartu .nama { font-size: 8.5pt; }
+      .kartu img.qr { width: 21mm; height: 21mm; margin: 1.5mm auto 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="no-print">
+      <h2>Absensi Santri TPQ Qurrata A'yun</h2>
+      <div class="sub">Kelola absensi harian, setoran hafalan surah pilihan, rekap &amp; grup WhatsApp, scan kartu, serta cetak kartu santri</div>
+
+      <div class="controls">
+        <label>Guru / Tab:
+          <select id="guru" onchange="refreshSemua()">
+            <option value="ABSENSI KHAERUNNISA">ABSENSI KHAERUNNISA (26 Santri)</option>
+            <option value="ABSENSI ALI">ABSENSI ALI (14 Santri)</option>
+          </select>
+        </label>
+        <label>Bulan:
+          <select id="bulan" onchange="refreshPeriode()">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </label>
+        <label>Tahun:
+          <input type="number" id="tahun" min="2020" max="2099" style="width:88px" onchange="refreshPeriode()">
+        </label>
+        <label>Tanggal (1–31):
+          <input type="number" id="tanggal" min="1" max="31" value="1" style="width:68px" onchange="muatAbsensi()">
+        </label>
+        <button type="button" class="btn-ui c-slate" onclick="setPeriodeHariIni(true)">📅 Hari Ini</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="bukaPanel('absen', this)">Input Absensi</button>
+        <button class="tab-btn" onclick="bukaPanel('hafalan', this)">Hafalan Surah</button>
+        <button class="tab-btn" onclick="bukaPanel('scan', this)">Scan QR</button>
+        <button class="tab-btn" onclick="bukaPanel('rekap', this)">Rekap &amp; Grup WA</button>
+        <button class="tab-btn" onclick="bukaPanel('kartu', this)">Cetak Kartu</button>
+      </div>
+
+      <div class="action-toolbar">
+        <button type="button" class="btn-ui c-blue" onclick="bukaScanDanNyalakan()">📷 Buka Kamera Scan</button>
+        <button type="button" class="btn-ui c-slate" onclick="gantiKamera()">🔄 Ganti Kamera</button>
+        <button type="button" class="btn-ui c-red" id="btnStopTop" onclick="stopScan()" disabled>⏹ Stop Kamera</button>
+        <button type="button" class="btn-ui c-teal" onclick="picuUploadFotoQR()">🖼️ Upload Foto QR</button>
+        <button type="button" class="btn-ui c-purple" onclick="bukaTabRekap()">📊 Rekap Kehadiran</button>
+        <button type="button" class="btn-ui c-orange" onclick="bukaTabKartu()">🪪 Cetak Kartu ID QR</button>
+        <button type="button" class="btn-ui c-wa" onclick="kirimRekapGrupWA()">💬 Kirim Grup WA</button>
+        <button type="button" class="btn-ui c-slate" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
+      </div>
+      <input type="file" id="inputFotoQR" accept="image/*" style="display:none" onchange="prosesFotoQR(this)">
+    </div>
+
+    <div id="panel-absen" class="panel active no-print">
+      <div class="action-toolbar">
+        <button type="button" class="btn-ui c-blue" onclick="muatAbsensi()">↻ Muat Ulang</button>
+        <button type="button" class="btn-ui c-green" onclick="simpanAbsensi()">💾 Simpan Absensi</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Nama Santri</th>
+            <th class="center">NIS</th>
+            <th class="center">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyAbsen">
+          <tr><td colspan="4" class="center">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="panel-hafalan" class="panel no-print">
+      <p class="sub">Catat setoran hafalan surah pilihan per santri berdasarkan <b>Guru / Tab</b> dan periode aktif.</p>
+      <div class="controls">
+        <label>Santri:
+          <select id="hafalanSantri" onchange="isiNisOtomatisHafalan()">
+            <option value="">-- Pilih Santri --</option>
+          </select>
+        </label>
+        <label>NIS:
+          <input type="text" id="hafalanNis" readonly style="width:140px; background:#f9f9f9;">
+        </label>
+        <label>Surah Pilihan:
+          <select id="hafalanSurah">
+            <option value="Al-Baqarah ayat 1–7">Al-Baqarah ayat 1–7</option>
+            <option value="Ayat Kursi: QS. Al-Baqarah (2) ayat 255–257">Ayat Kursi: QS. Al-Baqarah (2) ayat 255–257</option>
+            <option value="Tanggung Jawab &amp; Doa: QS. Al-Baqarah (2) ayat 284–286">Tanggung Jawab &amp; Doa: QS. Al-Baqarah (2) ayat 284–286</option>
+            <option value="Ciri Orang Bertakwa: QS. Ali 'Imran (3) ayat 132–136">Ciri Orang Bertakwa: QS. Ali 'Imran (3) ayat 132–136</option>
+            <option value="Al-Kahfi ayat 1–5">Al-Kahfi ayat 1–5</option>
+            <option value="Al-Isra ayat 23–25">Al-Isra ayat 23–25</option>
+            <option value="Manfaat Lebah/Madu (Ayat Kauniyah): QS. An-Nahl (16) ayat 65–69">Manfaat Lebah/Madu (Ayat Kauniyah): QS. An-Nahl (16) ayat 65–69</option>
+            <option value="Ciri Mukmin yang Beruntung: QS. Al-Mu'minun (23) ayat 1–11">Ciri Mukmin yang Beruntung: QS. Al-Mu'minun (23) ayat 1–11</option>
+            <option value="Nasihat Luqman &amp; Berbakti kepada Orang Tua: QS. Luqman (31) ayat 12–15">Nasihat Luqman &amp; Berbakti kepada Orang Tua: QS. Luqman (31) ayat 12–15</option>
+            <option value="Kepemimpinan &amp; Ciri Sahabat Nabi: QS. Al-Fath (48) ayat 28–29">Kepemimpinan &amp; Ciri Sahabat Nabi: QS. Al-Fath (48) ayat 28–29</option>
+            <option value="Nikmat Allah &amp; Ilmu Pengetahuan: QS. Ar-Rahman (55) ayat 1–12">Nikmat Allah &amp; Ilmu Pengetahuan: QS. Ar-Rahman (55) ayat 1–12</option>
+            <option value="Kewajiban Salat Jumat &amp; Etos Kerja: QS. Al-Jumu'ah (62) ayat 9–11">Kewajiban Salat Jumat &amp; Etos Kerja: QS. Al-Jumu'ah (62) ayat 9–11</option>
+          </select>
+        </label>
+        <label>Status:
+          <select id="hafalanStatus">
+            <option value="Lancar">Lancar</option>
+            <option value="Perlu Diulang">Perlu Diulang</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </label>
+        <label>Catatan:
+          <input type="text" id="hafalanCatatan" placeholder="Contoh: Ayat 1-4 lancar" style="width:180px;">
+        </label>
+      </div>
+      <div class="action-toolbar">
+        <button type="button" class="btn-ui c-green" onclick="simpanHafalan()">💾 Simpan Setoran</button>
+        <button type="button" class="btn-ui c-blue" onclick="muatHafalan()">↻ Muat Riwayat</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Nama Santri</th>
+            <th class="center">NIS</th>
+            <th class="center">Tanggal</th>
+            <th>Surah Pilihan</th>
+            <th class="center">Status</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyHafalan">
+          <tr><td colspan="7" class="center">Belum ada data setoran hafalan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="panel-scan" class="panel no-print">
+      <div class="scan-box-header">
+        <div>
+          <div class="scan-title">1. Scan Kamera (Live Beruntun)</div>
+          <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn-ui c-teal" onclick="mulaiScan()">Scan Kamera</button>
+            <button type="button" class="btn-ui c-slate" onclick="gantiKamera()">Ganti Kamera</button>
+            <button type="button" class="btn-ui c-red" id="btnStopScan" onclick="stopScan()" disabled>Stop Kamera</button>
+          </div>
+        </div>
+        <label class="chk-beruntun">
+          <input type="checkbox" id="modeBeruntun" checked>
+          Mode Beruntun (Kamera Tetap Menyala)
+        </label>
+      </div>
+      <div class="controls">
+        <label>Kamera Aktif:
+          <select id="kameraPilih" onchange="gantiKameraKeTerpilih()">
+            <option value="front">Kamera Depan (HP &amp; Laptop)</option>
+            <option value="back">Kamera Belakang (HP)</option>
+          </select>
+        </label>
+        <button type="button" class="btn-ui c-blue" onclick="muatDaftarKamera(true)">🔍 Deteksi Kamera</button>
+      </div>
+      <div id="reader"></div>
+      <div id="hasilScan" class="sub center"></div>
+    </div>
+
+    <div id="panel-rekap" class="panel no-print">
+      <div class="action-toolbar">
+        <button type="button" class="btn-ui c-blue" onclick="muatRekap()">↻ Perbarui Rekap</button>
+        <button type="button" class="btn-ui c-wa" onclick="kirimRekapGrupWA()">💬 Kirim Rekap ke Grup WhatsApp</button>
+        <button type="button" class="btn-ui c-slate" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center">No</th>
+            <th>Nama Santri</th>
+            <th class="center">H</th>
+            <th class="center">S</th>
+            <th class="center">I</th>
+            <th class="center">A</th>
+            <th class="center">% Hadir</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRekap">
+          <tr><td colspan="7" class="center">Klik "Perbarui Rekap" untuk memuat.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="panel-kartu" class="panel">
+      <div class="action-toolbar no-print">
+        <button type="button" class="btn-ui c-blue" onclick="muatKartu()">↻ Muat Kartu Santri</button>
+        <button type="button" class="btn-ui c-green" onclick="window.print()">🖨️ Cetak Kartu (Print / PDF)</button>
+      </div>
+      <div id="gridKartu" class="cards-grid"></div>
+    </div>
+
+    <div id="pesan" class="msg no-print"></div>
+  </div>
+
+  <script>
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA
+    const WEB_APP_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec';
+
+    function panggilServer(action, params) {
+      const p = params || {};
+      const query = new URLSearchParams({ action });
+      Object.keys(p).forEach(k => {
+        if (p[k] !== undefined && p[k] !== null) {
+          query.append(k, typeof p[k] === 'object' ? JSON.stringify(p[k]) : String(p[k]));
+        }
+      });
+      return fetch(WEB_APP_URL + '?' + query.toString(), { method: 'GET' })
+        .then(res => res.json())
+        .then(json => {
+          if (!json || !json.ok) {
+            throw new Error((json && json.error) || 'Permintaan ke server gagal.');
+          }
+          return json.data;
+        });
+    }
+
+    let dataAbsen = [];
+    let dataRekap = [];
+    let dataHafalan = [];
+    let html5QrCode = null;
+    let isScanning = false;
+    let lastScanned = '';
+
+    const NAMA_BULAN = [
+      '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function deteksiPerangkatBawaan() {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      const sel = document.getElementById('kameraPilih');
+      if (sel) sel.value = isMobile ? 'back' : 'front';
+    }
+
+    function updateTombolKamera(aktif) {
+      const btn1 = document.getElementById('btnStopTop');
+      const btn2 = document.getElementById('btnStopScan');
+      if (btn1) btn1.disabled = !aktif;
+      if (btn2) btn2.disabled = !aktif;
+    }
+
+    function setPeriodeHariIni(muatUlang) {
+      const sekarang = new Date();
+      document.getElementById('bulan').value = String(sekarang.getMonth() + 1);
+      document.getElementById('tahun').value = String(sekarang.getFullYear());
+      document.getElementById('tanggal').value = String(sekarang.getDate());
+      if (muatUlang) refreshPeriode();
+    }
+
+    function refreshPeriode() {
+      muatAbsensi();
+      if (document.getElementById('panel-hafalan').classList.contains('active')) muatHafalan();
+      if (document.getElementById('panel-rekap').classList.contains('active')) muatRekap();
+    }
+
+    function getLabelPeriode() {
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const tgl = document.getElementById('tanggal').value || 1;
+      return `${tgl} ${NAMA_BULAN[bln]} ${thn}`;
+    }
+
+    function getTanggalIsoPeriode() {
+      const bln = String(parseInt(document.getElementById('bulan').value, 10) || 1).padStart(2, '0');
+      const thn = String(document.getElementById('tahun').value || new Date().getFullYear());
+      const tgl = String(parseInt(document.getElementById('tanggal').value, 10) || 1).padStart(2, '0');
+      return `${thn}-${bln}-${tgl}`;
+    }
+
+    function tampilPesan(teks, isError) {
+      const el = document.getElementById('pesan');
+      el.textContent = teks;
+      el.className = 'msg no-print ' + (isError ? 'err' : 'ok');
+    }
+
+    function bukaPanel(nama, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + nama).classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const idxMap = { absen: 0, hafalan: 1, scan: 2, rekap: 3, kartu: 4 };
+        const btns = document.querySelectorAll('.tab-btn');
+        if (btns[idxMap[nama]]) btns[idxMap[nama]].classList.add('active');
+      }
+      if (nama !== 'scan') stopScan();
+      if (nama === 'hafalan') muatHafalan();
+      if (nama === 'rekap') muatRekap();
+      if (nama === 'kartu') muatKartu();
+    }
+
+    function bukaTabRekap() { bukaPanel('rekap'); }
+    function bukaTabKartu() { bukaPanel('kartu'); }
+    function bukaScanDanNyalakan() { bukaPanel('scan'); mulaiScan(); }
+
+    function refreshSemua() {
+      muatAbsensi();
+      if (document.getElementById('panel-hafalan').classList.contains('active')) muatHafalan();
+      if (document.getElementById('panel-rekap').classList.contains('active')) muatRekap();
+      if (document.getElementById('panel-kartu').classList.contains('active')) muatKartu();
+    }
+
+    function normalisasiBarisAbsen(s, index) {
+      const obj = s || {};
+      return {
+        row: obj.row || (index + 3),
+        no: obj.no || (index + 1),
+        nama: obj.nama || obj.namaSantri || obj.Nama || '(Nama tidak terbaca)',
+        nis: obj.nis || obj.NIS || '',
+        status: obj.status || obj.Status || ''
+      };
+    }
+
+    function muatAbsensi() {
+      const guru = document.getElementById('guru').value;
+      const tgl = document.getElementById('tanggal').value;
+      document.getElementById('tbodyAbsen').innerHTML = '<tr><td colspan="4" class="center">Memuat data...</td></tr>';
+
+      panggilServer('ambilDataAbsensi', { guru, tanggal: tgl })
+        .then(rows => {
+          const list = Array.isArray(rows) ? rows : [];
+          dataAbsen = list.map((item, idx) => normalisasiBarisAbsen(item, idx));
+          renderAbsen();
+        })
+        .catch(err => {
+          const pesan = err && err.message ? err.message : String(err);
+          document.getElementById('tbodyAbsen').innerHTML = '<tr><td colspan="4" class="center">Gagal memuat: ' + pesan + '</td></tr>';
+          tampilPesan('Gagal memuat absensi: ' + pesan, true);
+        });
+    }
+
+    function renderAbsen() {
+      const tbody = document.getElementById('tbodyAbsen');
+      if (!dataAbsen.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="center">Tidak ada data santri.</td></tr>';
+        isiPilihanSantriHafalan();
+        return;
+      }
+      tbody.innerHTML = dataAbsen.map((s, idx) => `
+        <tr>
+          <td class="center">${s.no}</td>
+          <td>${s.nama}</td>
+          <td class="center">${s.nis}</td>
+          <td class="center">
+            <select onchange="dataAbsen[${idx}].status = this.value">
+              <option value="" ${s.status === '' ? 'selected' : ''}>-</option>
+              <option value="H" ${s.status === 'H' ? 'selected' : ''}>H</option>
+              <option value="S" ${s.status === 'S' ? 'selected' : ''}>S</option>
+              <option value="I" ${s.status === 'I' ? 'selected' : ''}>I</option>
+              <option value="A" ${s.status === 'A' ? 'selected' : ''}>A</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+      isiPilihanSantriHafalan();
+    }
+
+    function simpanAbsensi() {
+      const guru = document.getElementById('guru').value;
+      const tgl = document.getElementById('tanggal').value;
+      const payload = dataAbsen.map(s => ({ row: s.row, status: s.status }));
+
+      panggilServer('simpanAbsensiHarian', { guru, tanggal: tgl, payload })
+        .then(res => tampilPesan(res + ' (' + getLabelPeriode() + ')', false))
+        .catch(err => tampilPesan(err && err.message ? err.message : String(err), true));
+    }
+
+    function isiPilihanSantriHafalan() {
+      const sel = document.getElementById('hafalanSantri');
+      if (!sel) return;
+      const nilaiSebelumnya = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Santri --</option>';
+      dataAbsen.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.nama;
+        opt.dataset.nis = s.nis || '';
+        opt.textContent = `${s.no}. ${s.nama} (${s.nis || '-'})`;
+        sel.appendChild(opt);
+      });
+      if (nilaiSebelumnya) sel.value = nilaiSebelumnya;
+      isiNisOtomatisHafalan();
+    }
+
+    function isiNisOtomatisHafalan() {
+      const sel = document.getElementById('hafalanSantri');
+      const nisInput = document.getElementById('hafalanNis');
+      if (!sel || !nisInput) return;
+      const terpilih = sel.options[sel.selectedIndex];
+      nisInput.value = terpilih && terpilih.dataset ? (terpilih.dataset.nis || '') : '';
+    }
+
+    function simpanHafalan() {
+      const guru = document.getElementById('guru').value;
+      const nama = document.getElementById('hafalanSantri').value;
+      const nis = document.getElementById('hafalanNis').value;
+      const surah = document.getElementById('hafalanSurah').value;
+      const status = document.getElementById('hafalanStatus').value;
+      const catatan = document.getElementById('hafalanCatatan').value;
+      const tanggal = getTanggalIsoPeriode();
+
+      panggilServer('simpanSetoranHafalan', { payload: { guru, nis, nama, tanggal, surah, status, catatan } })
+        .then(res => {
+          tampilPesan(res, false);
+          document.getElementById('hafalanCatatan').value = '';
+          muatHafalan();
+        })
+        .catch(err => tampilPesan(err && err.message ? err.message : String(err), true));
+    }
+
+    function muatHafalan() {
+      isiPilihanSantriHafalan();
+      const guru = document.getElementById('guru').value;
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = parseInt(document.getElementById('tahun').value, 10) || new Date().getFullYear();
+      const tbody = document.getElementById('tbodyHafalan');
+      tbody.innerHTML = '<tr><td colspan="7" class="center">Memuat riwayat hafalan...</td></tr>';
+
+      panggilServer('ambilRiwayatHafalan', { guru, bulan: bln, tahun: thn })
+        .then(rows => {
+          dataHafalan = Array.isArray(rows) ? rows : [];
+          if (!dataHafalan.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="center">Belum ada setoran hafalan pada periode ini.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = dataHafalan.map((r, idx) => `
+            <tr>
+              <td class="center">${idx + 1}</td>
+              <td>${r.nama}</td>
+              <td class="center">${r.nis}</td>
+              <td class="center">${r.tanggal}</td>
+              <td>${r.surah}</td>
+              <td class="center">${r.status}</td>
+              <td>${r.catatan}</td>
+            </tr>
+          `).join('');
+        })
+        .catch(err => {
+          const pesan = err && err.message ? err.message : String(err);
+          tbody.innerHTML = '<tr><td colspan="7" class="center">Gagal memuat hafalan: ' + pesan + '</td></tr>';
+          tampilPesan(pesan, true);
+        });
+    }
+
+    function muatDaftarKamera(beriNotif) {
+      if (typeof Html5Qrcode === 'undefined') {
+        tampilPesan('Pustaka pemindai QR belum termuat.', true);
+        return Promise.resolve([]);
+      }
+      return Html5Qrcode.getCameras().then(devices => {
+        const sel = document.getElementById('kameraPilih');
+        sel.innerHTML = '';
+        if (!devices || !devices.length) {
+          sel.innerHTML = '<option value="front">Kamera Depan (HP &amp; Laptop)</option><option value="back">Kamera Belakang (HP)</option>';
+          if (beriNotif) tampilPesan('Tidak ada kamera terdeteksi oleh browser.', true);
+          return [];
+        }
+        devices.forEach((cam, idx) => {
+          const opt = document.createElement('option');
+          opt.value = cam.id;
+          opt.textContent = cam.label || ('Kamera ' + (idx + 1));
+          sel.appendChild(opt);
+        });
+        if (beriNotif) tampilPesan('Daftar kamera diperbarui (' + devices.length + ' kamera).', false);
+        return devices;
+      }).catch(err => {
+        if (beriNotif) tampilPesan('Gagal membaca daftar kamera: ' + err, true);
+        return [];
+      });
+    }
+
+    function gantiKamera() {
+      bukaPanel('scan');
+      const sel = document.getElementById('kameraPilih');
+      muatDaftarKamera(false).then(devices => {
+        if (devices && devices.length > 1) {
+          sel.selectedIndex = (sel.selectedIndex + 1) % devices.length;
+        } else {
+          sel.value = sel.value === 'front' ? 'back' : 'front';
+        }
+        if (isScanning) {
+          stopScan().then(() => mulaiScan());
+        } else {
+          mulaiScan();
+        }
+      });
+    }
+
+    function gantiKameraKeTerpilih() {
+      if (isScanning) stopScan().then(() => mulaiScan());
+    }
+
+    function getTargetKamera() {
+      const val = document.getElementById('kameraPilih').value;
+      if (val === 'front') return { facingMode: "user" };
+      if (val === 'back') return { facingMode: "environment" };
+      return val;
+    }
+
+    function catatHasilScan(decodedText) {
+      const kode = String(decodedText || '').trim();
+      if (!kode || kode === lastScanned) return;
+      lastScanned = kode;
+      setTimeout(() => { lastScanned = ''; }, 2500);
+
+      const guru = document.getElementById('guru').value;
+      const tgl = document.getElementById('tanggal').value;
+      const periode = getLabelPeriode();
+      const modeBeruntun = document.getElementById('modeBeruntun').checked;
+
+      panggilServer('tandaiHadirByNis', { guru, tanggal: tgl, nis: kode })
+        .then(info => {
+          document.getElementById('hasilScan').textContent =
+            'Tercatat HADIR: ' + info.nama + ' (' + info.nis + ') - ' + periode;
+          tampilPesan('Hadir tercatat untuk ' + info.nama + ' (' + periode + ')', false);
+          muatAbsensi();
+          if (!modeBeruntun) stopScan();
+        })
+        .catch(err => tampilPesan(err && err.message ? err.message : String(err), true));
+    }
+
+    function mulaiScan() {
+      if (isScanning) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        tampilPesan('Pustaka pemindai QR belum termuat.', true);
+        return;
+      }
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+      html5QrCode.start(
+        getTargetKamera(),
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => catatHasilScan(decodedText),
+        () => {}
+      ).then(() => {
+        isScanning = true;
+        updateTombolKamera(true);
+      }).catch(err => {
+        isScanning = false;
+        updateTombolKamera(false);
+        const teksErr = String(err || '');
+        if (teksErr.indexOf('NotAllowedError') !== -1 || teksErr.indexOf('Permission denied') !== -1) {
+          tampilPesan('Akses kamera diblokir browser. Gunakan tombol "Upload Foto QR" atau ubah izin Kamera menjadi Allow di pengaturan situs.', true);
+        } else {
+          tampilPesan('Kamera gagal dibuka: ' + teksErr, true);
+        }
+      });
+    }
+
+    function stopScan() {
+      if (!html5QrCode || !isScanning) {
+        isScanning = false;
+        updateTombolKamera(false);
+        return Promise.resolve();
+      }
+      return html5QrCode.stop().then(() => {
+        isScanning = false;
+        updateTombolKamera(false);
+        return html5QrCode.clear();
+      }).catch(() => {
+        isScanning = false;
+        updateTombolKamera(false);
+      });
+    }
+
+    function picuUploadFotoQR() {
+      bukaPanel('scan');
+      document.getElementById('inputFotoQR').value = '';
+      document.getElementById('inputFotoQR').click();
+    }
+
+    function prosesFotoQR(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (typeof Html5Qrcode === 'undefined') {
+        tampilPesan('Pustaka pemindai QR belum termuat.', true);
+        return;
+      }
+      const scanner = html5QrCode || new Html5Qrcode("reader");
+      scanner.scanFile(file, true)
+        .then(decodedText => {
+          lastScanned = '';
+          catatHasilScan(decodedText);
+        })
+        .catch(err => tampilPesan('QR Code tidak terbaca pada foto: ' + err, true));
+    }
+
+    function muatRekap() {
+      const guru = document.getElementById('guru').value;
+      document.getElementById('tbodyRekap').innerHTML = '<tr><td colspan="7" class="center">Memuat rekap...</td></tr>';
+      panggilServer('ambilRekapSantri', { guru })
+        .then(rows => {
+          dataRekap = rows || [];
+          renderRekap();
+        })
+        .catch(err => {
+          const pesan = err && err.message ? err.message : String(err);
+          document.getElementById('tbodyRekap').innerHTML = '<tr><td colspan="7" class="center">Gagal memuat rekap: ' + pesan + '</td></tr>';
+          tampilPesan(pesan, true);
+        });
+    }
+
+    function renderRekap() {
+      const tbody = document.getElementById('tbodyRekap');
+      if (!dataRekap.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="center">Belum ada data rekap.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = dataRekap.map(r => `
+        <tr>
+          <td class="center">${r.no}</td>
+          <td>${r.nama}</td>
+          <td class="center">${r.h}</td>
+          <td class="center">${r.s}</td>
+          <td class="center">${r.i}</td>
+          <td class="center">${r.a}</td>
+          <td class="center">${r.persen}</td>
+        </tr>
+      `).join('');
+    }
+
+    function bukaTautanWA(teks) {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(teks);
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) window.location.href = url;
+    }
+
+    function susunTeksRekap(sumber, guru, bln, thn) {
+      let teks = `*REKAP ABSENSI TPQ QURRATA A'YUN*\nKelas: *${guru}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
+      sumber.forEach((r, idx) => {
+        const no = r.no || (idx + 1);
+        teks += `${no}. ${r.nama} — H:${r.h} S:${r.s} I:${r.i} A:${r.a} (${r.persen})\n`;
+      });
+      if (teks.length > 1500) {
+        teks = teks.slice(0, 1450) + '\n...(terpotong agar muat di tautan WA, gunakan Salin Rekap WA untuk daftar penuh)';
+      }
+      return teks;
+    }
+
+    function susunTeksHafalan(rows, guru, bln, thn) {
+      let teks = `*REKAP HAFALAN SURAH TPQ QURRATA A'YUN*\nKelas: *${guru}*\nPeriode: *${NAMA_BULAN[bln]} ${thn}*\n\n`;
+      rows.forEach((r, idx) => {
+        const cat = r.catatan ? ` (${r.catatan})` : '';
+        teks += `${idx + 1}. ${r.nama} — ${r.surah} [${r.status}]${cat}\n`;
+      });
+      if (teks.length > 1500) {
+        teks = teks.slice(0, 1450) + '\n...(terpotong agar muat di tautan WA, gunakan Salin Rekap WA untuk daftar penuh)';
+      }
+      return teks;
+    }
+
+    function kirimRekapGrupWA() {
+      const guru = document.getElementById('guru').value;
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const sedangDiHafalan = document.getElementById('panel-hafalan').classList.contains('active');
+
+      if (sedangDiHafalan) {
+        if (dataHafalan && dataHafalan.length) {
+          bukaTautanWA(susunTeksHafalan(dataHafalan, guru, bln, thn));
+          return;
+        }
+        panggilServer('ambilRiwayatHafalan', { guru, bulan: bln, tahun: thn })
+          .then(rows => {
+            dataHafalan = Array.isArray(rows) ? rows : [];
+            muatHafalan();
+            if (!dataHafalan.length) {
+              tampilPesan('Belum ada data hafalan pada periode ini untuk dikirim ke WA.', true);
+              return;
+            }
+            bukaTautanWA(susunTeksHafalan(dataHafalan, guru, bln, thn));
+          })
+          .catch(err => tampilPesan('Gagal memuat hafalan untuk WA: ' + (err && err.message ? err.message : String(err)), true));
+        return;
+      }
+
+      if (dataRekap && dataRekap.length) {
+        bukaTautanWA(susunTeksRekap(dataRekap, guru, bln, thn));
+        return;
+      }
+
+      panggilServer('ambilRekapSantri', { guru })
+        .then(rows => {
+          dataRekap = rows || [];
+          renderRekap();
+          if (!dataRekap.length) {
+            tampilPesan('Data rekap kosong, tidak ada yang bisa dikirim ke WhatsApp.', true);
+            return;
+          }
+          bukaTautanWA(susunTeksRekap(dataRekap, guru, bln, thn));
+        })
+        .catch(err => tampilPesan('Gagal memuat rekap untuk WA: ' + (err && err.message ? err.message : String(err)), true));
+    }
+
+    function salinRekapWA() {
+      const guru = document.getElementById('guru').value;
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const sedangDiHafalan = document.getElementById('panel-hafalan').classList.contains('active');
+
+      const teks = sedangDiHafalan
+        ? (dataHafalan.length ? susunTeksHafalan(dataHafalan, guru, bln, thn) : '')
+        : (dataRekap.length ? susunTeksRekap(dataRekap, guru, bln, thn) : '');
+
+      if (!teks) {
+        tampilPesan('Muat data terlebih dahulu sebelum menyalin teks rekap.', true);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks)
+          .then(() => tampilPesan('Teks rekap berhasil disalin. Tempelkan langsung di grup WhatsApp.', false))
+          .catch(() => tampilPesan('Gagal menyalin otomatis ke clipboard.', true));
+      } else {
+        tampilPesan('Browser tidak mendukung penyalinan otomatis.', true);
+      }
+    }
+
+    function muatKartu() {
+      const guru = document.getElementById('guru').value;
+      const tgl = document.getElementById('tanggal').value;
+      const grid = document.getElementById('gridKartu');
+      grid.innerHTML = 'Memuat kartu...';
+
+      panggilServer('ambilDataAbsensi', { guru, tanggal: tgl })
+        .then(rows => {
+          if (!rows || !rows.length) {
+            grid.innerHTML = 'Tidak ada data santri.';
+            return;
+          }
+          grid.innerHTML = rows.map((s, idx) => {
+            const item = normalisasiBarisAbsen(s, idx);
+            const enc = encodeURIComponent(item.nis || '');
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${enc}`;
+            return `
+              <div class="kartu">
+                <h4>TPQ QURRATA A'YUN</h4>
+                <div class="kelas">${guru}</div>
+                <div class="nama">${item.nama}</div>
+                <div class="nis">NIS: ${item.nis}</div>
+                <img class="qr" src="${qrUrl}" alt="QR ${item.nis}">
+              </div>
+            `;
+          }).join('');
+        })
+        .catch(err => {
+          const pesan = err && err.message ? err.message : String(err);
+          grid.innerHTML = 'Gagal memuat kartu: ' + pesan;
+          tampilPesan(pesan, true);
+        });
+    }
+
+    function inisialisasiHalaman() {
+      deteksiPerangkatBawaan();
+      setPeriodeHariIni(false);
+      muatAbsensi();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', inisialisasiHalaman);
+    } else {
+      inisialisasiHalaman();
+    }
+  </script>
+</body>
+</html>
