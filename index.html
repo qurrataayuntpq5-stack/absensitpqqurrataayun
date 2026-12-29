@@ -47,25 +47,34 @@
     .msg.err { background: #ffebee; color: #b71c1c; display: block; }
     #reader { max-width: 380px; margin: 10px auto; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-    .kartu { width: 100%; min-height: 165px; box-sizing: border-box; border: 2px solid #1b5e20; border-radius: 8px; padding: 12px; background: #fff; text-align: center; page-break-inside: avoid; break-inside: avoid; }
-    .kartu h4 { margin: 0 0 2px 0; color: #1b5e20; font-size: 13px; }
-    .kartu .kelas { font-size: 11px; color: #555; margin-bottom: 4px; }
-    .kartu .nama { font-weight: bold; font-size: 13px; color: #111; }
-    .kartu .nis { font-size: 11px; color: #444; margin: 2px 0 8px 0; }
-    .kartu img.qr { width: 96px; height: 96px; display: block; margin: 4px auto 0 auto; }
+    .cards-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .kartu-pair { display: flex; flex-wrap: wrap; gap: 8px; page-break-inside: avoid; break-inside: avoid; }
+    .kartu {
+      width: 85.6mm; height: 54mm; box-sizing: border-box;
+      border: 2px solid #1b5e20; border-radius: 3mm; padding: 3mm;
+      background: #fff; page-break-inside: avoid; break-inside: avoid;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kartu-depan { text-align: center; align-items: center; }
+    .kartu h4 { margin: 0; color: #1b5e20; font-size: 9.5pt; }
+    .kartu .kelas { font-size: 7.5pt; color: #555; }
+    .kartu .nama { font-weight: bold; font-size: 8.5pt; color: #111; }
+    .kartu .nis { font-size: 7.5pt; color: #444; }
+    .kartu img.qr { width: 20mm; height: 20mm; display: block; margin: 1mm auto 0 auto; }
+
+    .kartu-belakang { justify-content: space-between; text-align: left; font-size: 7.5pt; color: #222; }
+    .kartu-belakang .belakang-header { border-bottom: 1px solid #c8e6c9; padding-bottom: 1.5mm; }
+    .kartu-belakang .belakang-header h4 { font-size: 8.5pt; }
+    .kartu-belakang .belakang-body p { margin: 1.2mm 0; line-height: 1.25; }
+    .kartu-belakang .belakang-footer { font-size: 6.8pt; color: #555; border-top: 1px dashed #ccc; padding-top: 1.5mm; text-align: center; }
 
     @media print {
       @page { margin: 8mm; }
       .no-print { display: none !important; }
       body { background: #fff; margin: 0; }
       .container { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
-      .cards-grid { display: flex; flex-wrap: wrap; gap: 6mm; margin-top: 0; }
-      .kartu { width: 85.6mm; height: 54mm; min-height: 54mm; padding: 3mm; border-radius: 3mm; }
-      .kartu h4 { font-size: 9.5pt; }
-      .kartu .kelas, .kartu .nis { font-size: 7.5pt; margin: 0.5mm 0; }
-      .kartu .nama { font-size: 8.5pt; }
-      .kartu img.qr { width: 21mm; height: 21mm; margin: 1.5mm auto 0 auto; }
+      .cards-grid { gap: 6mm; margin-top: 0; }
+      .kartu-pair { gap: 4mm; }
     }
   </style>
 </head>
@@ -819,12 +828,29 @@
             const enc = encodeURIComponent(item.nis || '');
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${enc}`;
             return `
-              <div class="kartu">
-                <h4>TPQ QURRATA A'YUN</h4>
-                <div class="kelas">${guru}</div>
-                <div class="nama">${item.nama}</div>
-                <div class="nis">NIS: ${item.nis}</div>
-                <img class="qr" src="${qrUrl}" alt="QR ${item.nis}">
+              <div class="kartu-pair">
+                <div class="kartu kartu-depan">
+                  <h4>TPQ QURRATA A'YUN</h4>
+                  <div class="kelas">${guru}</div>
+                  <div class="nama">${item.nama}</div>
+                  <div class="nis">NIS: ${item.nis}</div>
+                  <img class="qr" src="${qrUrl}" alt="QR ${item.nis}">
+                </div>
+                <div class="kartu kartu-belakang">
+                  <div class="belakang-header">
+                    <h4>KARTU IDENTITAS SANTRI</h4>
+                    <div class="kelas">TPQ Qurrata A'yun</div>
+                  </div>
+                  <div class="belakang-body">
+                    <p><b>Nama:</b> ${item.nama}</p>
+                    <p><b>NIS:</b> ${item.nis}</p>
+                    <p><b>Kelompok:</b> ${guru}</p>
+                    <p>Digunakan untuk absensi harian &amp; pendataan hafalan santri.</p>
+                  </div>
+                  <div class="belakang-footer">
+                    Harap dibawa saat mengaji &amp; dijaga dengan baik.
+                  </div>
+                </div>
               </div>
             `;
           }).join('');
