@@ -33,6 +33,7 @@
     .c-orange { background: #ef6c00; }
     .c-green { background: #2e7d32; }
     .c-wa { background: #128c7e; }
+    .c-pdf { background: #b71c1c; }
 
     .scan-box-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; padding: 10px 12px; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; }
     .scan-title { font-weight: bold; font-size: 14px; color: #111; }
@@ -91,6 +92,8 @@
             <option value="ABSENSI ALI">ALQURAN (14 Santri)</option>
           </select>
         </label>
+        <button type="button" class="btn-ui c-pdf" onclick="downloadPdfKelas('ABSENSI KHAERUNNISA')">📄 Download PDF QIRO'AH</button>
+        <button type="button" class="btn-ui c-pdf" onclick="downloadPdfKelas('ABSENSI ALI')">📄 Download PDF ALQURAN</button>
         <label>Bulan:
           <select id="bulan" onchange="refreshPeriode()">
             <option value="1">Januari</option>
@@ -133,6 +136,7 @@
         <button type="button" class="btn-ui c-orange" onclick="bukaTabKartu()">🪪 Cetak Kartu ID QR</button>
         <button type="button" class="btn-ui c-wa" onclick="kirimRekapGrupWA()">💬 Kirim Grup WA</button>
         <button type="button" class="btn-ui c-slate" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
+        <button type="button" class="btn-ui c-pdf" onclick="downloadPdfKelasAktif()">⬇️ Download PDF Kelas Aktif</button>
       </div>
       <input type="file" id="inputFotoQR" accept="image/*" style="display:none" onchange="prosesFotoQR(this)">
     </div>
@@ -287,6 +291,27 @@
       if (guru === 'ABSENSI KHAERUNNISA') return "QIRO'AH";
       if (guru === 'ABSENSI ALI') return 'ALQURAN';
       return guru || '';
+    }
+
+    function downloadPdfKelas(guru) {
+      const sel = document.getElementById('guru');
+      if (sel && sel.value !== guru) {
+        sel.value = guru;
+        refreshSemua();
+      }
+      const label = getLabelKelompok(guru);
+      const judulAsli = document.title;
+      document.title = `TPQ Qurrata A'yun - ${label} - ${getLabelPeriode()}`;
+      tampilPesan(`Menyiapkan PDF untuk kelas ${label}. Pilih "Save as PDF / Simpan sebagai PDF" pada jendela cetak.`, false);
+      setTimeout(() => {
+        window.print();
+        document.title = judulAsli;
+      }, 150);
+    }
+
+    function downloadPdfKelasAktif() {
+      const guru = document.getElementById('guru').value;
+      downloadPdfKelas(guru);
     }
 
     function panggilServer(action, params) {
