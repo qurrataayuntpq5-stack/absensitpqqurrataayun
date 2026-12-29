@@ -283,9 +283,18 @@
           query.append(k, typeof p[k] === 'object' ? JSON.stringify(p[k]) : String(p[k]));
         }
       });
-      return fetch(WEB_APP_URL + '?' + query.toString(), { method: 'GET' })
-        .then(res => res.json())
-        .then(json => {
+      return fetch(WEB_APP_URL + '?' + query.toString(), {
+        method: 'GET',
+        redirect: 'follow'
+      })
+        .then(res => res.text())
+        .then(txt => {
+          let json;
+          try {
+            json = JSON.parse(txt);
+          } catch (e) {
+            throw new Error('Respons server bukan JSON (cek izin "Anyone" pada Deploy Apps Script).');
+          }
           if (!json || !json.ok) {
             throw new Error((json && json.error) || 'Permintaan ke server gagal.');
           }
