@@ -198,22 +198,23 @@
     .kartu-pair { display: flex; flex-wrap: wrap; gap: 8px; page-break-inside: avoid; break-inside: avoid; }
     .kartu {
       width: 85.6mm; height: 54mm; box-sizing: border-box;
-      border: 2px solid #1b5e20; border-radius: 3mm; padding: 3mm;
+      border: 2px solid #1b5e20; border-radius: 3mm; padding: 2.8mm;
       background: #fff; page-break-inside: avoid; break-inside: avoid;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .kartu-depan { text-align: center; align-items: center; }
-    .kartu h4 { margin: 0; color: #1b5e20; font-size: 9.5pt; }
-    .kartu .kelas { font-size: 7.5pt; color: #555; }
-    .kartu .nama { font-weight: bold; font-size: 8.5pt; color: #111; }
-    .kartu .nis { font-size: 7.5pt; color: #444; }
-    .kartu img.qr { width: 20mm; height: 20mm; display: block; margin: 1mm auto 0 auto; }
+    .kartu-depan { text-align: center; align-items: center; justify-content: center; gap: 0.8mm; }
+    .kartu h4 { margin: 0; color: #1b5e20; font-size: 9pt; }
+    .kartu .kelas { font-size: 7.2pt; color: #555; }
+    .kartu .nama { font-weight: bold; font-size: 8.3pt; color: #111; }
+    .kartu .nis { font-size: 7.3pt; color: #444; }
+    .kartu img.qr { width: 15.5mm; height: 15.5mm; display: block; margin: 0.6mm auto 0 auto; }
 
-    .kartu-belakang { justify-content: space-between; text-align: left; font-size: 7.5pt; color: #222; }
-    .kartu-belakang .belakang-header { border-bottom: 1px solid #c8e6c9; padding-bottom: 1.5mm; }
-    .kartu-belakang .belakang-header h4 { font-size: 8.5pt; }
-    .kartu-belakang .belakang-body p { margin: 1.2mm 0; line-height: 1.25; }
-    .kartu-belakang .belakang-footer { font-size: 6.8pt; color: #555; border-top: 1px dashed #ccc; padding-top: 1.5mm; text-align: center; }
+    .kartu-belakang { justify-content: space-between; text-align: left; font-size: 7.2pt; color: #222; }
+    .kartu-belakang .belakang-header { border-bottom: 1px solid #c8e6c9; padding-bottom: 1.2mm; }
+    .kartu-belakang .belakang-header h4 { font-size: 8.2pt; }
+    .kartu-belakang .belakang-body { padding: 1mm 0; }
+    .kartu-belakang .belakang-body p { margin: 1.1mm 0; line-height: 1.22; }
+    .kartu-belakang .belakang-footer { font-size: 6.6pt; color: #555; border-top: 1px dashed #ccc; padding-top: 1.2mm; text-align: center; }
 
     #areaCetakKelas { display: none; }
 
@@ -1438,14 +1439,13 @@
                 </div>
                 <div class="kartu kartu-belakang">
                   <div class="belakang-header">
-                    <h4>KARTU IDENTITAS SANTRI</h4>
-                    <div class="kelas">TPQ Qurrata A'yun</div>
+                    <h4>TATA TERTIB TPQ QURRATA A'YUN</h4>
                   </div>
                   <div class="belakang-body">
-                    <p><b>Nama:</b> ${item.nama}</p>
-                    <p><b>NIS:</b> ${item.nis}</p>
-                    <p><b>Kelompok:</b> ${labelKelompok}</p>
-                    <p>Digunakan untuk absensi harian &amp; pendataan hafalan santri.</p>
+                    <p>1. Hadir tepat waktu &amp; beradab.</p>
+                    <p>2. Membawa perlengkapan mengaji.</p>
+                    <p>3. Menjaga kebersihan &amp; ketertiban.</p>
+                    <p>4. Menjaga kartu identitas santri.</p>
                   </div>
                   <div class="belakang-footer">
                     Harap dibawa saat mengaji &amp; dijaga dengan baik.
