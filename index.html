@@ -75,10 +75,11 @@
     }
     .sidebar-backdrop.show { display: block; }
 
-    .main-area { flex: 1; padding: 14px; min-width: 0; }
+    .main-area { flex: 1; padding: 14px; min-width: 0; display: flex; flex-direction: column; }
     .container {
+      width: 100%;
       max-width: 980px;
-      margin: auto;
+      margin: 0 auto;
       background: #fff;
       padding: 18px;
       border-radius: 10px;
@@ -99,6 +100,14 @@
     }
     h2 { margin: 0 0 3px 0; color: #1b5e20; font-size: 20px; }
     .sub { color: #555; font-size: 12.5px; margin-bottom: 12px; }
+
+    .copyright-footer {
+      text-align: center;
+      color: #666;
+      font-size: 12px;
+      margin-top: 16px;
+      padding: 10px 8px 4px 8px;
+    }
 
     @media (max-width: 768px) {
       .sidebar {
@@ -216,7 +225,6 @@
             <button type="button" class="btn-menu-toggle" onclick="toggleSidebar()">☰ Menu</button>
             <div>
               <h2>Absensi Santri TPQ Qurrata A'yun</h2>
-              <div class="sub">COPYRIGHT TPQ QURRATA A'YUN</div>
             </div>
           </div>
 
@@ -408,6 +416,10 @@
 
         <div id="pesan" class="msg no-print"></div>
       </div>
+
+      <footer class="copyright-footer no-print">
+        Copyright © 2027 TPQ Qurrata A'yun All rights reserved.
+      </footer>
     </div>
   </div>
 
