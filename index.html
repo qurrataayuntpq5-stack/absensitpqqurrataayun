@@ -65,6 +65,22 @@
     }
     .side-nav-btn:hover { background: rgba(255,255,255,0.18); }
     .side-nav-btn.active { background: #fff; color: #1b5e20; }
+    .side-action-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+      background: rgba(0,0,0,0.16);
+      color: #fff;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-action-btn:hover { background: rgba(0,0,0,0.28); }
 
     .sidebar-backdrop {
       display: none;
@@ -148,6 +164,27 @@
     .scan-title { font-weight: bold; font-size: 14px; color: #111; }
     .chk-beruntun { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #1565c0; font-weight: bold; cursor: pointer; }
 
+    .raport-card {
+      border: 1px solid #c8e6c9;
+      background: #f9fbf9;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .raport-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .raport-box {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border: 1px solid #ddd; padding: 7px; }
     th { background: #e8f5e9; text-align: left; }
@@ -215,7 +252,15 @@
       <button type="button" class="side-nav-btn" onclick="bukaPanel('hafalan', this)">📖 Hafalan Surah</button>
       <button type="button" class="side-nav-btn" onclick="bukaPanel('scan', this)">📷 Scan QR</button>
       <button type="button" class="side-nav-btn" onclick="bukaPanel('rekap', this)">📊 Rekap &amp; Grup WA</button>
+      <button type="button" class="side-nav-btn" onclick="bukaPanel('raport', this)">🎓 Raport Santri</button>
       <button type="button" class="side-nav-btn" onclick="bukaPanel('kartu', this)">🪪 Cetak Kartu</button>
+
+      <div class="sidebar-section-label">Aksi Tambahan</div>
+      <button type="button" class="side-action-btn" onclick="gantiKamera()">🔄 Ganti Kamera</button>
+      <button type="button" class="side-action-btn" onclick="bukaTabKartu()">🪪 Cetak Kartu ID QR</button>
+      <button type="button" class="side-action-btn" onclick="kirimRekapGrupWA()">💬 Kirim Grup WA</button>
+      <button type="button" class="side-action-btn" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
+      <button type="button" class="side-action-btn" onclick="downloadPdfKelasAktif()">⬇️ Download PDF Kelas Aktif</button>
     </aside>
 
     <div class="main-area">
@@ -256,14 +301,9 @@
 
           <div class="action-toolbar">
             <button type="button" class="btn-ui c-blue" onclick="bukaScanDanNyalakan()">📷 Buka Kamera Scan</button>
-            <button type="button" class="btn-ui c-slate" onclick="gantiKamera()">🔄 Ganti Kamera</button>
             <button type="button" class="btn-ui c-red" id="btnStopTop" onclick="stopScan()" disabled>⏹ Stop Kamera</button>
             <button type="button" class="btn-ui c-teal" onclick="picuUploadFotoQR()">🖼️ Upload Foto QR</button>
             <button type="button" class="btn-ui c-purple" onclick="bukaTabRekap()">📊 Rekap Kehadiran</button>
-            <button type="button" class="btn-ui c-orange" onclick="bukaTabKartu()">🪪 Cetak Kartu ID QR</button>
-            <button type="button" class="btn-ui c-wa" onclick="kirimRekapGrupWA()">💬 Kirim Grup WA</button>
-            <button type="button" class="btn-ui c-slate" onclick="salinRekapWA()">📋 Salin Rekap WA</button>
-            <button type="button" class="btn-ui c-pdf" onclick="downloadPdfKelasAktif()">⬇️ Download PDF Kelas Aktif</button>
           </div>
           <input type="file" id="inputFotoQR" accept="image/*" style="display:none" onchange="prosesFotoQR(this)">
         </div>
@@ -403,6 +443,44 @@
           </table>
         </div>
 
+        <div id="panel-raport" class="panel no-print">
+          <div class="controls">
+            <label>Pilih Santri:
+              <select id="raportSantri" onchange="renderRaportSantri()">
+                <option value="">-- Pilih Santri --</option>
+              </select>
+            </label>
+            <button type="button" class="btn-ui c-blue" onclick="muatDataRaport()">↻ Muat Raport</button>
+            <button type="button" class="btn-ui c-pdf" onclick="cetakRaportSantri()">🖨️ Cetak / PDF Raport</button>
+            <button type="button" class="btn-ui c-slate" onclick="simpanFileRaport()">📥 Simpan Raport (.csv)</button>
+          </div>
+
+          <div class="raport-card">
+            <div style="font-weight:bold; color:#1b5e20; font-size:15px;">RAPORT PERKEMBANGAN SANTRI — TPQ QURRATA A'YUN</div>
+            <div class="raport-meta" id="raportRingkasan">
+              <div class="raport-box"><b>Nama:</b> -</div>
+              <div class="raport-box"><b>NIS:</b> -</div>
+              <div class="raport-box"><b>Kelompok:</b> -</div>
+              <div class="raport-box"><b>Kehadiran:</b> H:0 S:0 I:0 A:0 (0%)</div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th class="center">No</th>
+                <th class="center">Tanggal</th>
+                <th>Surah Pilihan</th>
+                <th class="center">Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRaportHafalan">
+              <tr><td colspan="5" class="center">Pilih santri untuk melihat riwayat setoran hafalan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <div id="panel-kartu" class="panel">
           <div class="action-toolbar no-print">
             <button type="button" class="btn-ui c-blue" onclick="muatKartu()">↻ Muat Kartu Santri</button>
@@ -512,6 +590,97 @@
       );
       picuUnduhanFile(`Rekap_${label}_${NAMA_BULAN[bln]}_${thn}.csv`, '\uFEFF' + [header, ...lines].join('\r\n'), 'text/csv;charset=utf-8;');
       tampilPesan(`File rekap ${label} berhasil disimpan.`, false);
+    }
+
+    function getDetailRaportTerpilih() {
+      const nama = document.getElementById('raportSantri').value;
+      if (!nama) return null;
+      const santri = dataAbsen.find(s => s.nama === nama) || { no: '-', nama, nis: '-' };
+      const rekap = dataRekap.find(r => r.nama === nama) || { h: 0, s: 0, i: 0, a: 0, persen: '0%' };
+      const riwayat = dataHafalan.filter(h => h.nama === nama);
+      return { santri, rekap, riwayat };
+    }
+
+    function simpanFileRaport() {
+      const detail = getDetailRaportTerpilih();
+      if (!detail) {
+        tampilPesan('Pilih santri terlebih dahulu untuk menyimpan raport.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru);
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const { santri, rekap, riwayat } = detail;
+
+      const rows = [
+        ['Nama Santri', santri.nama, 'NIS', santri.nis, 'Kelompok', label, 'Periode', `${NAMA_BULAN[bln]} ${thn}`].map(escapeCsvCell).join(','),
+        ['Hadir (H)', rekap.h, 'Sakit (S)', rekap.s, 'Izin (I)', rekap.i, 'Alpha (A)', rekap.a, '% Hadir', rekap.persen].map(escapeCsvCell).join(','),
+        ['No', 'Tanggal', 'Surah Pilihan', 'Status', 'Catatan'].map(escapeCsvCell).join(',')
+      ];
+      riwayat.forEach((h, idx) => {
+        rows.push([idx + 1, h.tanggal, h.surah, h.status, h.catatan].map(escapeCsvCell).join(','));
+      });
+
+      const amanNama = santri.nama.replace(/[^A-Za-z0-9_-]/g, '_');
+      picuUnduhanFile(`Raport_${amanNama}_${NAMA_BULAN[bln]}_${thn}.csv`, '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8;');
+      tampilPesan(`Raport ${santri.nama} berhasil disimpan.`, false);
+    }
+
+    function cetakRaportSantri() {
+      const detail = getDetailRaportTerpilih();
+      if (!detail) {
+        tampilPesan('Pilih santri terlebih dahulu sebelum mencetak raport.', true);
+        return;
+      }
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru);
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = document.getElementById('tahun').value || new Date().getFullYear();
+      const { santri, rekap, riwayat } = detail;
+      const cetakEl = document.getElementById('areaCetakKelas');
+      const judulAsli = document.title;
+
+      const barisHafalan = riwayat.length
+        ? riwayat.map((h, idx) => `
+            <tr>
+              <td class="center">${idx + 1}</td>
+              <td class="center">${h.tanggal}</td>
+              <td>${h.surah}</td>
+              <td class="center">${h.status}</td>
+              <td>${h.catatan || '-'}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="center">Belum ada riwayat setoran hafalan pada periode ini.</td></tr>';
+
+      if (cetakEl) {
+        cetakEl.innerHTML = `
+          <h3 class="cetak-judul">RAPORT SANTRI — TPQ QURRATA A'YUN</h3>
+          <div class="cetak-sub">
+            Nama: <b>${santri.nama}</b> | NIS: <b>${santri.nis || '-'}</b> | Kelompok: <b>${label}</b> | Periode: <b>${NAMA_BULAN[bln]} ${thn}</b>
+          </div>
+          <div class="cetak-sub">
+            Kehadiran — H: <b>${rekap.h}</b>, S: <b>${rekap.s}</b>, I: <b>${rekap.i}</b>, A: <b>${rekap.a}</b> (<b>${rekap.persen}</b>)
+          </div>
+          <table class="cetak-tabel">
+            <thead>
+              <tr>
+                <th class="center">No</th>
+                <th class="center">Tanggal</th>
+                <th>Surah Pilihan</th>
+                <th class="center">Status</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody>${barisHafalan}</tbody>
+          </table>
+        `;
+      }
+
+      document.title = `Raport_${santri.nama}_${NAMA_BULAN[bln]}_${thn}`;
+      window.print();
+      document.title = judulAsli;
+      if (cetakEl) cetakEl.innerHTML = '';
     }
 
     function simpanFileKartu() {
@@ -666,6 +835,7 @@
       muatAbsensi();
       if (document.getElementById('panel-hafalan').classList.contains('active')) muatHafalan();
       if (document.getElementById('panel-rekap').classList.contains('active')) muatRekap();
+      if (document.getElementById('panel-raport').classList.contains('active')) muatDataRaport();
     }
 
     function getLabelPeriode() {
@@ -695,7 +865,7 @@
       if (btn) {
         btn.classList.add('active');
       } else {
-        const idxMap = { absen: 0, hafalan: 1, scan: 2, rekap: 3, kartu: 4 };
+        const idxMap = { absen: 0, hafalan: 1, scan: 2, rekap: 3, raport: 4, kartu: 5 };
         const btns = document.querySelectorAll('.side-nav-btn');
         if (btns[idxMap[nama]]) btns[idxMap[nama]].classList.add('active');
       }
@@ -703,6 +873,7 @@
       if (nama !== 'scan') stopScan();
       if (nama === 'hafalan') muatHafalan();
       if (nama === 'rekap') muatRekap();
+      if (nama === 'raport') muatDataRaport();
       if (nama === 'kartu') muatKartu();
     }
 
@@ -714,6 +885,7 @@
       muatAbsensi();
       if (document.getElementById('panel-hafalan').classList.contains('active')) muatHafalan();
       if (document.getElementById('panel-rekap').classList.contains('active')) muatRekap();
+      if (document.getElementById('panel-raport').classList.contains('active')) muatDataRaport();
       if (document.getElementById('panel-kartu').classList.contains('active')) muatKartu();
     }
 
@@ -728,6 +900,107 @@
       };
     }
 
+    function isiPilihanRaportSantri() {
+      const sel = document.getElementById('raportSantri');
+      if (!sel) return;
+      const nilaiSebelumnya = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Santri --</option>';
+      dataAbsen.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.nama;
+        opt.textContent = `${s.no}. ${s.nama} (${s.nis || '-'})`;
+        sel.appendChild(opt);
+      });
+      if (nilaiSebelumnya && Array.from(sel.options).some(o => o.value === nilaiSebelumnya)) {
+        sel.value = nilaiSebelumnya;
+      } else if (dataAbsen.length) {
+        sel.value = dataAbsen[0].nama;
+      }
+      renderRaportSantri();
+    }
+
+    function muatDataRaport() {
+      const guru = document.getElementById('guru').value;
+      const tgl = document.getElementById('tanggal').value;
+      const bln = parseInt(document.getElementById('bulan').value, 10) || 1;
+      const thn = parseInt(document.getElementById('tahun').value, 10) || new Date().getFullYear();
+
+      const reqAbsen = dataAbsen.length
+        ? Promise.resolve(dataAbsen)
+        : panggilServer('ambilDataAbsensi', { guru, tanggal: tgl }).then(rows => {
+            dataAbsen = (Array.isArray(rows) ? rows : []).map((item, idx) => normalisasiBarisAbsen(item, idx));
+            renderAbsen();
+            return dataAbsen;
+          });
+
+      const reqRekap = panggilServer('ambilRekapSantri', { guru }).then(rows => {
+        dataRekap = rows || [];
+        return dataRekap;
+      });
+
+      const reqHafalan = panggilServer('ambilRiwayatHafalan', { guru, bulan: bln, tahun: thn }).then(rows => {
+        dataHafalan = Array.isArray(rows) ? rows : [];
+        return dataHafalan;
+      });
+
+      Promise.all([reqAbsen, reqRekap, reqHafalan])
+        .then(() => {
+          isiPilihanRaportSantri();
+        })
+        .catch(err => {
+          tampilPesan('Gagal memuat data raport: ' + (err && err.message ? err.message : String(err)), true);
+        });
+    }
+
+    function renderRaportSantri() {
+      const ringkasanEl = document.getElementById('raportRingkasan');
+      const tbodyEl = document.getElementById('tbodyRaportHafalan');
+      const guru = document.getElementById('guru').value;
+      const label = getLabelKelompok(guru);
+      const detail = getDetailRaportTerpilih();
+
+      if (!detail) {
+        if (ringkasanEl) {
+          ringkasanEl.innerHTML = `
+            <div class="raport-box"><b>Nama:</b> -</div>
+            <div class="raport-box"><b>NIS:</b> -</div>
+            <div class="raport-box"><b>Kelompok:</b> ${label}</div>
+            <div class="raport-box"><b>Kehadiran:</b> H:0 S:0 I:0 A:0 (0%)</div>
+          `;
+        }
+        if (tbodyEl) {
+          tbodyEl.innerHTML = '<tr><td colspan="5" class="center">Pilih santri untuk melihat riwayat setoran hafalan.</td></tr>';
+        }
+        return;
+      }
+
+      const { santri, rekap, riwayat } = detail;
+      if (ringkasanEl) {
+        ringkasanEl.innerHTML = `
+          <div class="raport-box"><b>Nama:</b> ${santri.nama}</div>
+          <div class="raport-box"><b>NIS:</b> ${santri.nis || '-'}</div>
+          <div class="raport-box"><b>Kelompok:</b> ${label}</div>
+          <div class="raport-box"><b>Kehadiran:</b> H:${rekap.h} S:${rekap.s} I:${rekap.i} A:${rekap.a} (${rekap.persen})</div>
+        `;
+      }
+
+      if (tbodyEl) {
+        if (!riwayat.length) {
+          tbodyEl.innerHTML = '<tr><td colspan="5" class="center">Belum ada setoran hafalan untuk santri ini pada periode aktif.</td></tr>';
+          return;
+        }
+        tbodyEl.innerHTML = riwayat.map((h, idx) => `
+          <tr>
+            <td class="center">${idx + 1}</td>
+            <td class="center">${h.tanggal}</td>
+            <td>${h.surah}</td>
+            <td class="center">${h.status}</td>
+            <td>${h.catatan || '-'}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
     function muatAbsensi() {
       const guru = document.getElementById('guru').value;
       const tgl = document.getElementById('tanggal').value;
@@ -738,6 +1011,7 @@
           const list = Array.isArray(rows) ? rows : [];
           dataAbsen = list.map((item, idx) => normalisasiBarisAbsen(item, idx));
           renderAbsen();
+          isiPilihanRaportSantri();
         })
         .catch(err => {
           const pesan = err && err.message ? err.message : String(err);
@@ -837,6 +1111,7 @@
           dataHafalan = Array.isArray(rows) ? rows : [];
           if (!dataHafalan.length) {
             tbody.innerHTML = '<tr><td colspan="7" class="center">Belum ada setoran hafalan pada periode ini.</td></tr>';
+            renderRaportSantri();
             return;
           }
           tbody.innerHTML = dataHafalan.map((r, idx) => `
@@ -850,6 +1125,7 @@
               <td>${r.catatan}</td>
             </tr>
           `).join('');
+          renderRaportSantri();
         })
         .catch(err => {
           const pesan = err && err.message ? err.message : String(err);
@@ -1008,6 +1284,7 @@
         .then(rows => {
           dataRekap = rows || [];
           renderRekap();
+          renderRaportSantri();
         })
         .catch(err => {
           const pesan = err && err.message ? err.message : String(err);
